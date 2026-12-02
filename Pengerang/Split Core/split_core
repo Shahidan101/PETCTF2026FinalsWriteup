@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+import ctypes,base64,os,sys,tempfile,zlib
+_D=base64.b64decode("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")
+KEY="a7f47259c95d3b86"
+FLAG_ENC="2PoDy+FUvfeleXbukCPrmdjioxDyn3bLUw=="
+PASSWORD=""
+def _L():
+ r=zlib.decompress(_D);f,p=tempfile.mkstemp(suffix=".so")
+ with os.fdopen(f,"wb") as w:w.write(r)
+ os.chmod(p,0o755);l=ctypes.CDLL(p);os.unlink(p);return l
+def _S(l):
+ l.Check1.argtypes=[ctypes.c_char_p];l.Check1.restype=ctypes.c_int
+ C=ctypes.CFUNCTYPE(ctypes.c_int,ctypes.c_int)
+ l.Check2.argtypes=[C];l.Check2.restype=ctypes.c_int
+ E=ctypes.CFUNCTYPE(ctypes.c_int,ctypes.c_char_p)
+ class T(ctypes.Structure):
+  _fields_=[("E",E)]
+ l.Check3.argtypes=[ctypes.POINTER(T)];l.Check3.restype=ctypes.c_int
+ l.Check4.argtypes=[ctypes.POINTER(T)];l.Check4.restype=ctypes.c_int
+ l.Decrypt.argtypes=[ctypes.c_char_p,ctypes.c_uint32,ctypes.POINTER(ctypes.c_uint8),ctypes.c_uint32]
+ l.Decrypt.restype=ctypes.c_int
+ return T,C,E
+def _cc(i):return ord(PASSWORD[i-2])+5
+def _ec(e):
+ try:return int(eval(e))
+ except:return 0
+def V(l,T,C,E,p):
+ global PASSWORD;PASSWORD=p
+ if not l.Check1(p.encode()):return False
+ c=C(_cc)
+ if not l.Check2(c):return False
+ e=E(_ec);t=T(e)
+ if not l.Check3(ctypes.byref(t)):return False
+ t2=T(e)
+ if not l.Check4(ctypes.byref(t2)):return False
+ return True
+def D(l,p):
+ e=base64.b64decode(FLAG_ENC);b=(ctypes.c_uint8*len(e))(*e)
+ r=l.Decrypt(p.encode(),len(p),b,len(e))
+ if r!=3:return None
+ try:return "PETRONAS{"+bytes(b).decode()+"}"
+ except:return None
+l=_L();T,C,E=_S(l);p=input("Enter password: ").strip()
+if V(l,T,C,E,p):
+ f=D(l,p)
+ if f:print(f)
+ else:print("Decryption failed.")
+else:print("Wrong.")
